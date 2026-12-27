@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Guarujá · Cuentas del viaje</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c0c9d9" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#2b3346" media="(prefers-color-scheme:dark)">
+<meta name="apple-mobile-web-app-title" content="Guarujá">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Inter;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--bg:#f1ecea;--card:#fffdfb;--ink:#1f2430;--mut:#5b5a62;--line:#d6cdca;--edge:#857d83;--btn:#1f2430;--onbtn:#f1ecea;--sky1:#c0c9d9;--sky2:#efcebe;--warn:#a3271f;--A:#9fc3d8;--B:#ebb79c;--C:#c3c0dc}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#12141b;--card:#1d212c;--ink:#f1ecea;--mut:#b9b4bd;--line:#343a49;--edge:#858b9b;--btn:#f1ecea;--onbtn:#1f2430;--sky1:#2b3346;--sky2:#5c4650;--warn:#ffa296}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,p{margin:0}
+h2{font-size:30px;line-height:1.1;font-weight:600;letter-spacing:-.03em}
+h3{font-size:17px;font-weight:650;letter-spacing:-.01em;margin-bottom:10px}
+a{color:inherit}
+button,input,select,textarea,.btn{font:inherit;color:inherit;border-radius:14px;border:1.5px solid var(--edge);background:var(--card);min-height:48px;padding:10px 14px}
+button,.btn{cursor:pointer;font-weight:600;touch-action:manipulation;transition:transform .12s}
+button:active,.btn:active{transform:scale(.97)}
+.btn{display:inline-flex;align-items:center;text-decoration:none}
+.go{background:var(--btn);color:var(--onbtn);border-color:var(--btn)}
+.txt{border-color:transparent;background:none;text-decoration:underline;text-underline-offset:3px;padding:10px 8px}
+textarea{width:100%;min-height:96px;resize:vertical;display:block}
+button:disabled{opacity:.55}
+:focus-visible{outline:3px solid #4f86a8;outline-offset:2px}
+.mut{color:var(--mut);font-size:15px;font-weight:450}
+.warn{color:var(--warn);font-weight:600}
+.n,.big{font-variant-numeric:tabular-nums;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.px{display:block;width:24px;height:24px;flex:none}
+
+/* Sky with the word that builds from pixel icons, and the fan of cards */
+.sky{position:relative;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2));height:calc(280px + env(safe-area-inset-top));padding-top:calc(26px + env(safe-area-inset-top));text-align:center}
+.sky h1{position:relative;display:inline-block;font-size:clamp(58px,18vw,92px);line-height:1.1;font-weight:600;letter-spacing:-.045em}
+.sky h1 b{display:inline-block;font-weight:inherit;animation:letter .4s cubic-bezier(.25,.75,.2,1) calc(.75s + var(--i)*.1s) both}
+.sky h1 span{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center}
+.sky h1 .px{width:.42em;height:.42em;animation:pop .32s cubic-bezier(.3,1.5,.6,1) calc(var(--i)*.07s) both,stroke .3s ease-in calc(.65s + var(--i)*.1s) forwards}
+.fan{position:absolute;left:50%;bottom:0}
+.fan svg{position:absolute;width:112px;height:148px;left:-56px;bottom:-34px;border-radius:9px;box-shadow:0 4px 12px rgba(31,36,48,.2);transform-origin:50% 620px;transform:rotate(calc((var(--i) - 2)*11deg));animation:rise .8s cubic-bezier(.25,1.2,.4,1) calc(.15s + var(--i)*.07s) backwards}
+@media(min-width:700px){.fan svg{width:150px;height:200px;left:-75px;bottom:-72px;transform-origin:50% 860px}}
+@keyframes pop{from{transform:scale(0)}}
+@keyframes stroke{50%{transform:scale(1.25,.16) rotate(-28deg);opacity:1}to{transform:scale(1.25,.1) rotate(-90deg);opacity:0}}
+@keyframes letter{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20% -10% -20% -10%)}}
+@keyframes rise{from{transform:translateY(260px) rotate(8deg)}}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+
+main{max-width:680px;margin:auto;padding:24px 16px calc(116px + env(safe-area-inset-bottom))}
+body:not([data-view=inicio]) .sky{display:none}
+body:not([data-view=inicio]) main{padding-top:calc(28px + env(safe-area-inset-top))}
+body[data-view=cuenta] nav{display:none}
+[data-page]{display:grid;gap:18px;animation:in .3s ease-out}
+.card{background:var(--card);border-radius:20px;padding:18px}
+#settle{display:grid;gap:14px}
+.move p{font-size:17px;line-height:1.9}
+.move .row{justify-content:space-between;margin-top:8px}
+.big{font-size:clamp(36px,11vw,52px);line-height:1.1;font-weight:600;letter-spacing:-.04em}
+.tag{background:var(--f);color:#1f2430;border-radius:8px;padding:4px 9px;font-weight:600;white-space:nowrap}
+.A{--f:var(--A)}.B{--f:var(--B)}.C{--f:var(--C)}
+.fr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.fr:first-of-type{border:0}
+.fr small,.bill small{color:var(--mut);font-size:14px;font-weight:450}
+.fr small{grid-column:1/-1}
+.dot::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--f);margin-right:8px}
+.bar{display:flex;gap:3px;height:10px;margin:4px 0 12px}
+.bar i{background:var(--f);border-radius:4px;flex:var(--w) 0 0}
+.line{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
+
+.bill{padding:0;margin-bottom:10px}
+.bill summary{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:14px 16px;cursor:pointer;list-style:none;border-radius:20px}
+.bill summary::-webkit-details-marker{display:none}
+.bill summary b{display:block;overflow-wrap:anywhere;line-height:1.3}
+.bill .ic{width:44px;height:44px;border-radius:12px;background:linear-gradient(var(--sky1),var(--sky2));display:grid;place-items:center}
+.bill .in{padding:2px 16px 10px}
+.bill .prod{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:15px;font-weight:450}
+
+.f{display:block;font-weight:600;font-size:15px}
+.f>*{display:block;width:100%;margin-top:6px;font-weight:500;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+#e-total{font-size:44px;font-weight:600;letter-spacing:-.04em;height:76px;font-variant-numeric:tabular-nums}
+.chip{border-radius:12px}
+.chip[aria-pressed=true]{background:var(--f,var(--btn));color:var(--on,var(--onbtn));border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.A .chip,.B .chip,.C .chip,.chip.A,.chip.B,.chip.C{--on:#1f2430}
+.stack{display:grid;gap:8px}
+.stack .chip{text-align:left}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fam{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.more summary{cursor:pointer;font-weight:650;min-height:32px;display:flex;justify-content:space-between;gap:12px;align-items:center;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary span{color:var(--mut);font-weight:500;font-size:15px;text-align:right}
+.more summary span::after{content:" +";font-size:20px;color:var(--ink)}
+.more[open] summary{margin-bottom:12px}
+.more[open] summary span::after{content:" –"}
+.ln{border-top:1px solid var(--line);padding:12px 0}
+.ln .top{display:grid;grid-template-columns:1fr 104px;gap:8px}
+.ln .top input:last-child{text-align:right}
+.ln .who{margin-top:8px;text-align:left}
+.pick{background:var(--bg);padding:12px;margin-top:8px;border-radius:14px}
+.save{position:sticky;bottom:0;margin:0 -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+#sum>.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:13px;line-height:1.25}
+#sum .three b{display:block;font-size:17px;margin-top:2px}
+.save .row{margin-top:10px;flex-wrap:nowrap}
+.save .go{flex:1}
+
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav div{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
+nav a{display:grid;justify-items:center;gap:3px;min-height:52px;align-content:center;font-size:12px;font-weight:600;color:var(--mut);text-decoration:none;border-radius:12px}
+nav a[aria-current]{color:var(--ink);background:var(--bg)}
+#manual{justify-self:center;width:58px;height:58px;padding:0;border-radius:18px;font-size:32px;line-height:1;font-weight:400}
+#toast{position:fixed;z-index:6;left:16px;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));max-width:460px;margin:auto;background:var(--btn);color:var(--onbtn);padding:8px 16px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;min-height:52px;animation:in .2s ease-out}
+.seen .sky *{animation-duration:.01ms!important;animation-delay:0s!important}
+.some #install{order:9}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}}
+</style></head><body data-view="inicio">
+<header class="sky">
+<h1 aria-label="Guarujá, cuentas del viaje" id="word"></h1>
+<div class="fan" aria-hidden="true">
+<svg style="--i:0" viewBox="0 0 90 120"><defs><linearGradient id="g1" x2="0" y2="1"><stop stop-color="#b0aec6"/><stop offset="1" stop-color="#f6dccb"/></linearGradient></defs><path fill="url(#g1)" d="M0 0h90v72H0z"/><circle cx="64" cy="50" r="9" fill="#fff3e2"/><path fill="#8d9fbd" d="M0 70h90v50H0z"/><path stroke="#d9dcea" stroke-width="1.6" stroke-linecap="round" d="M55 76h18M50 83h12M62 90h16M10 96h20M36 106h24"/><path fill="#fffaf3" d="M42 28v42H20C32 58 39 45 42 28z"/><path fill="#ebb79c" d="M46 36v34h17C55 60 49 50 46 36z"/><path fill="#1f2430" d="M16 73h52l-7 9H24z"/></svg>
+<svg style="--i:4" viewBox="0 0 90 120"><path fill="#ebc9ae" d="M0 0h90v120H0z"/><path fill="#f4dcc8" d="M0 0h90v30C62 42 30 20 0 38z"/><path fill="#fff8ef" d="M0 72c20-12 34 8 54-2s26-4 36-10v60H0z"/><path fill="#bad9e6" d="M0 80c20-12 34 8 54-2s26-4 36-10v52H0z"/><path fill="#7da3bb" d="M0 98c22-10 36 6 56-2s24-6 34-10v34H0z"/><circle cx="27" cy="30" r="12" fill="#c9705c"/><path fill="#fff8ef" d="M27 30V18a12 12 0 0 1 10.400 6zM27 30h12a12 12 0 0 1-6 10.400zM27 30l-6 10.400A12 12 0 0 1 15 30zM27 30l-10.400-6A12 12 0 0 1 27 18z" opacity=".85"/><rect x="50" y="34" width="11" height="22" rx="2" fill="#b0aec6" transform="rotate(18 55 45)"/></svg>
+<svg style="--i:1" viewBox="0 0 90 120"><path fill="#dfe9ec" d="M0 0h90v120H0z"/><circle cx="68" cy="24" r="9" fill="#ebb79c"/><path fill="#4c7f8d" d="M0 120V62C10 34 34 22 56 34c14 8 16 24 4 28-8 2-13-5-9-11-14 0-18 22-4 32 12 8 30 7 43 3v34z"/><path fill="#7fb0b8" d="M0 120V80c8-24 22-36 38-36-18 12-20 38-2 50 16 10 36 9 54 4v22z"/><path fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" d="M5 54c10-20 32-30 51-19 14 8 16 23 5 27"/><g fill="#fff"><circle cx="70" cy="58" r="2.500"/><circle cx="76" cy="50" r="1.800"/><circle cx="66" cy="68" r="1.800"/></g></svg>
+<svg style="--i:3" viewBox="0 0 90 120"><path fill="#c3c0dc" d="M0 0h90v120H0z"/><path fill="#d8d5ea" d="M0 84c18-10 30 4 48-2s28-6 42 0v38H0z"/><path fill="#f0c0a6" d="M45 94c-7 0-10-3-12-8C20 78 12 64 14 52c2-6 8-7 11-4 0-8 8-12 13-7 2-7 12-7 14 0 5-5 13-1 13 7 3-3 9-2 11 4 2 12-6 26-19 34-2 5-5 8-12 8z"/><path fill="none" stroke="#c98a70" stroke-width="2" stroke-linecap="round" d="M45 86V44M40 86 28 50M50 86l12-36M36 83 18 58M54 83l18-25"/></svg>
+<svg style="--i:2" viewBox="0 0 90 120"><defs><linearGradient id="g2" x2="0" y2="1"><stop stop-color="#7da3bb"/><stop offset=".65" stop-color="#f3c9b0"/></linearGradient></defs><path fill="url(#g2)" d="M0 0h90v120H0z"/><circle cx="22" cy="62" r="11" fill="#fff0dc"/><path fill="#5f87a3" d="M0 78h90v42H0z"/><path stroke="#f3d9c8" stroke-width="1.600" stroke-linecap="round" d="M12 84h20M8 92h12M22 100h16"/><path fill="#fff" opacity=".35" d="M58 30 0 12v26z"/><path fill="#fffaf3" d="M52 38h14l5 54H47z"/><path fill="#c9705c" d="M51 50h16l1 11H50zM49 72h20l1 11H48z"/><path fill="#1f2430" d="M50 34h18v4H50zM53 24h12v10H53zM51 24l8-8 8 8z"/><path fill="#ffe9a8" d="M56 26h6v7h-6z"/><path fill="#1f2430" d="M30 120c4-18 12-30 26-30 16-1 24 6 34 4v26z"/></svg>
+</div></header>
+<main>
+<p id="status" class="warn" role="status" hidden></p>
+<div data-page="inicio">
+<div id="install" class="card mut" role="status"></div>
+<div id="resume" class="card row" hidden><span style="flex:1">Tienes una cuenta a medias.</span><a class="btn go" href="#cuenta">Seguir</a></div>
+<div id="settle"></div>
+<details class="card more" id="perbox"><summary>Consumo por persona<span>Ver</span></summary><div id="per"></div></details>
+</div>
+<div data-page="cuentas" hidden><h2>Cuentas</h2><div id="list"></div></div>
+<div data-page="cuenta" hidden><div id="edit" class="stack" style="gap:14px"></div></div>
+<div data-page="juntar" hidden><h2>Juntar las cuentas de todos</h2>
+<p class="mut">Cada móvil guarda lo suyo. Cuando tengáis conexión, pasaos las cuentas por WhatsApp: se suman sin duplicarse.</p>
+<section class="card"><h3>1. Envía las tuyas</h3><button id="send" type="button" class="go">Enviar mis cuentas</button></section>
+<section class="card"><h3>2. Añade las que te manden</h3><p class="mut" style="margin-bottom:12px">En WhatsApp, copia el mensaje entero y vuelve aquí.</p>
+<button id="paste" type="button" class="go">Pegar mensaje copiado</button>
+<label class="f" style="margin-top:16px">O pégalo a mano<textarea id="code"></textarea></label>
+<button id="receive" type="button" style="margin-top:8px">Añadir a mis cuentas</button></section>
+<p id="syncmsg" role="status"></p>
+<p class="mut">Para no contar nada dos veces, que cada ticket y cada «Ya pagado» lo apunte una sola persona.</p></div>
+<div data-page="ajustes" hidden><h2>Ajustes</h2><section class="card stack" style="gap:16px">
+<label class="f">Moneda<select id="cur"><option value="EUR">Euro (EUR)</option><option value="USD">Dólar (USD)</option><option value="GBP">Libra (GBP)</option><option value="PEN">Sol (PEN)</option><option value="MXN">Peso mexicano (MXN)</option><option value="COP">Peso colombiano (COP)</option><option value="ARS">Peso argentino (ARS)</option><option value="CLP">Peso chileno (CLP)</option><option value="BRL">Real (BRL)</option></select></label>
+<label class="f">Luana y Fabio, al repartir por persona<select id="kid"><option value="1">Cuentan como adultos</option><option value="0.5">Cuentan la mitad</option><option value="0">No cuentan</option></select></label>
+</section><p class="mut">Los ajustes se aplican a todas las cuentas, también a las anteriores. Cambiar la moneda no convierte importes.</p></div>
+</main>
+<nav aria-label="Secciones"><div>
+<a href="#inicio" data-ic="faro">Inicio</a><a href="#cuentas" data-ic="concha">Cuentas</a>
+<button id="manual" type="button" class="go" aria-label="Añadir una cuenta">+</button>
+<a href="#juntar" data-ic="avion">Juntar</a><a href="#ajustes" data-ic="barco">Ajustes</a></div></nav>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const FAM={A:'Daniela y Enrique',B:'Leo y Camila',C:'Enrique y Fabiola'};
+const PPL=[['daniela','Daniela','A'],['enriqueD','Enrique (de Daniela)','A'],['luana','Luana','A'],['fabio','Fabio','A'],['leo','Leo','B'],['camila','Camila','B'],['enriqueF','Enrique (de Fabiola)','C'],['fabiola','Fabiola','C']];
+const ALL=PPL.map(p=>p[0]),NAME=Object.fromEntries(PPL),FOF=Object.fromEntries(PPL.map(p=>[p[0],p[2]])),KIDS=['luana','fabio'],F=['A','B','C'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let bills=[],pays=[],conf={cur:'BRL',kid:1},store={},draft=null,open=-1,loaded=false,undo=null,tt;
+const nocents=()=>['CLP','COP'].includes(conf.cur);
+const money=c=>new Intl.NumberFormat('es-ES',{style:'currency',currency:conf.cur,currencyDisplay:'narrowSymbol',minimumFractionDigits:nocents()?0:2,maximumFractionDigits:nocents()?0:2}).format(c/100);
+const show=c=>c?(c/100).toFixed(c%100?2:0).replace('.',','):'';
+// "1.234,50", "1,234.50", "12.500" and "12,5" -> cents
+function cents(v){
+  if(typeof v==='number')return isFinite(v)?Math.round(v*100):0;
+  let s=String(v??'').replace(/[^\d.,-]/g,'');
+  const i=Math.max(s.lastIndexOf(','),s.lastIndexOf('.'));
+  if(i>=0){const tail=s.slice(i+1),seps=(s.match(/[.,]/g)||[]).length,kinds=new Set(s.match(/[.,]/g)).size;
+    s=tail.length===3&&(kinds===1)||(seps>1&&kinds===1)?s.replace(/[.,]/g,''):s.slice(0,i).replace(/[.,]/g,'')+'.'+tail}
+  const n=parseFloat(s);return isFinite(n)?Math.round(n*100):0}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const nice=d=>{const [y,m,k]=String(d).split('-').map(Number);return y&&m&&k?new Date(y,m-1,k).toLocaleDateString('es-ES',{day:'numeric',month:'short'}):''};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+function weights(e){
+  const here=ALL.filter(p=>e.here.includes(p)),w={};
+  const base=p=>KIDS.includes(p)?conf.kid:1;
+  if(e.common==='familia'){for(const f of F){const m=here.filter(p=>FOF[p]===f);m.forEach(p=>w[p]=1/m.length)}}
+  else here.forEach(p=>w[p]=base(p));
+  if(!Object.values(w).some(x=>x>0))here.forEach(p=>w[p]=1);
+  return w}
+function split(e){ // cents per person (float) and per family (integers that add up to the total)
+  const per=Object.fromEntries(ALL.map(p=>[p,0])),w=weights(e),W=Object.values(w).reduce((a,b)=>a+b,0);
+  const common=c=>{for(const p in w)per[p]+=c*w[p]/W};
+  let S=0;
+  for(const l of e.lines){S+=l.amt;if(l.who.length)l.who.forEach(p=>per[p]+=l.amt/l.who.length);else common(l.amt)}
+  const rest=e.total-S;
+  if(S>0&&(rest<0||e.rest==='prop'))for(const p in per)per[p]*=e.total/S;else common(rest);
+  const raw=F.map(f=>ALL.filter(p=>FOF[p]===f).reduce((a,p)=>a+per[p],0)),fl=raw.map(x=>Math.floor(x+1e-7));
+  let left=e.total-fl.reduce((a,b)=>a+b,0);
+  raw.map((x,i)=>[x-fl[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(left>0){fl[i]++;left--}});
+  return{per,fam:{A:fl[0],B:fl[1],C:fl[2]},rest}}
+function totals(){
+  const t={A:{paid:0,owe:0,net:0},B:{paid:0,owe:0,net:0},C:{paid:0,owe:0,net:0}},per=Object.fromEntries(ALL.map(p=>[p,0]));
+  for(const e of bills){const s=split(e);for(const f of F){t[f].paid+=e.pay[f]||0;t[f].owe+=s.fam[f]}for(const p of ALL)per[p]+=s.per[p]}
+  for(const f of F)t[f].net=t[f].paid-t[f].owe;
+  for(const p of pays){t[p.from].net+=p.amt;t[p.to].net-=p.amt}
+  const n=Object.fromEntries(F.map(f=>[f,t[f].net])),moves=[];
+  for(let i=0;i<5;i++){const d=F.reduce((a,b)=>n[b]<n[a]?b:a),c=F.reduce((a,b)=>n[b]>n[a]?b:a),m=Math.min(-n[d],n[c]);if(m<=0)break;moves.push({from:d,to:c,amt:m});n[d]+=m;n[c]-=m}
+  return{t,per,moves}}
+
+// Bills saved before shared payments only have payer: that family paid it all.
+function payOf(d){
+  const p={};let sum=0;for(const f of F){const c=Math.round(Number(d.pay?.[f])||0);if(c>0){p[f]=c;sum+=c}}
+  return sum===Math.round(d.total)?p:FAM[d.payer]?{[d.payer]:Math.round(d.total)}:null}
+// In a draft, pay holds the typed text of each paying family; a single empty box takes what is missing.
+function draftPay(d){
+  const k=F.filter(f=>f in d.pay);if(k.length===1)return{pay:{[k[0]]:d.total},diff:0,auto:null};
+  const pay=Object.fromEntries(k.map(f=>[f,Math.max(0,cents(d.pay[f]))])),none=k.filter(f=>!String(d.pay[f]).trim());
+  let diff=d.total-Object.values(pay).reduce((a,b)=>a+b,0),auto=null;
+  if(none.length===1&&diff>0){auto=none[0];pay[auto]=diff;diff=0}
+  return{pay,diff,auto}}
+const payText=b=>{const k=F.filter(f=>b.pay[f]);return k.length===1?`Pagaron ${FAM[k[0]]}`:'Pagaron '+k.map(f=>`${FAM[f]} ${money(b.pay[f])}`).join(' + ')};
+function cleanBill(id,d){
+  if(!d||!(d.total>0)||!payOf(d))return null;
+  const ids=a=>Array.isArray(a)?ALL.filter(p=>a.includes(p)):[];
+  return{id,title:String(d.title||'Cuenta'),date:String(d.date||''),pay:payOf(d),total:Math.round(d.total),here:ids(d.here).length?ids(d.here):[...ALL],common:d.common==='familia'?'familia':'persona',rest:d.rest==='prop'?'prop':'igual',at:Number(d.at)||0,
+    lines:(Array.isArray(d.lines)?d.lines:[]).map(l=>({name:String(l.name||''),amt:Math.round(Number(l.amt)||0),qty:Number(l.qty)||1,who:ids(l.who)}))}}
+
+
+const PIX={avion:'........k ......kkb ....kkwkb ..kkwwkb. kkwwwkbb. ..kkkbb.. ....kb... ....k.... .........',
+concha:'...kkk... ..kbwbk.. .kbwbwbk. kbwbwbwbk kwbwbwbwk .kbwbwbk. ..kbbbk.. ...kkk... .........',
+barco:'....k.... ....kb... ....kbb.. ...wkbbb. ..wwkbbb. ....k.... kkkkkkkkk .kpppppk. ..kkkkk..',
+faro:'...kkk... ..kbbbk.. ...kwk... ...kbk... ...kwk... ...kbk... ..kwwwk.. ..kbbbk.. .kkkkkkk.',
+pez:'......... ...kkk..k ..kbbbkkk .kbwbbbbk kbbbbbkkk .kbbbbk.k ..kkkk... ......... .........',
+ola:'......... ...kkk... ..kbbbk.. .kbwwbbk. kbw..kbbk kb....kbk bbbbbbbbb kkkkkkkkk .........',
+sol:'....p.... .p..k..p. ...kpk... ..kpppk.. pkpppppkp ..kpppk.. ...kpk... .p..k..p. ....p....'};
+const INKS={k:'currentColor',b:'#7da3bb',w:'#fff',p:'#ddad95'};
+const pix=(n,i=0)=>`<svg class="px" style="--i:${i}" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">${PIX[n].split(' ').map((r,y)=>[...r].map((c,x)=>c==='.'?'':`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${INKS[c]}"/>`).join('')).join('')}</svg>`;
+const iconFor=t=>/s[uú]per|merc|compra|feria/i.test(t)?'concha':/cena|comida|almuerzo|restau|pescad|desayuno/i.test(t)?'pez':/playa|beb|bar|helado/i.test(t)?'sol':/barco|taxi|uber|transp|gasolina|bus|peaje/i.test(t)?'barco':'ola';
+$('word').innerHTML=`<span aria-hidden="true">${['avion','concha','barco','faro','pez','ola','sol'].map(pix).join('')}</span>`+[...'Guarujá'].map((c,i)=>`<b aria-hidden="true" style="--i:${i}">${c}</b>`).join('');
+document.querySelectorAll('[data-ic]').forEach(a=>a.insertAdjacentHTML('afterbegin',pix(a.dataset.ic)));
+
+// One page at a time, kept in the address so that the phone's back button works
+const PAGES=['inicio','cuentas','cuenta','juntar','ajustes'];
+function page(){
+  let v=location.hash.slice(1);if(!PAGES.includes(v)||v==='cuenta'&&!draft)v='inicio';
+  document.body.dataset.view=v;
+  document.querySelectorAll('[data-page]').forEach(p=>p.hidden=p.dataset.page!==v);
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('resume').hidden=!draft;scrollTo(0,0)}
+const go=v=>{if(location.hash==='#'+v)page();else location.hash=v};
+addEventListener('hashchange',page);
+
+const whoText=l=>{if(!l.who.length)return'Común';const out=[];for(const f of F){const m=ALL.filter(p=>FOF[p]===f),x=m.filter(p=>l.who.includes(p));if(x.length===m.length)out.push(FAM[f]+(f==='A'?' con hijos':''));else out.push(...x.map(p=>NAME[p]))}return out.join(', ')};
+
+const tag=f=>`<span class="tag ${f}">${FAM[f]}</span>`;
+function render(){
+  const{t,per,moves}=totals(),sum=bills.reduce((a,b)=>a+b.total,0);
+  $('perbox').hidden=!bills.length;document.body.classList.toggle('some',!!bills.length);
+  $('settle').innerHTML=!bills.length?'<div class="card stack"><p class="big" style="white-space:normal">Aún no hay cuentas</p><p class="mut">Añade la primera y aquí verás quién paga a quién.</p><div class="row"><button type="button" class="go" data-new="1">Añadir una cuenta</button><a class="btn" href="#juntar">Tengo un mensaje de WhatsApp</a></div></div>':
+    (moves.length?moves.map((m,i)=>`<div class="card move"><p>${tag(m.from)} pagan a ${tag(m.to)}</p><div class="row"><span class="big">${esc(money(m.amt))}</span><button type="button" data-pay="${i}">Ya pagado</button></div></div>`).join(''):'<div class="card"><p class="big">Estáis en paz</p></div>')+
+    `<div class="card"><div class="line"><h3>Total del viaje</h3><b class="n">${esc(money(sum))}</b></div>${F.map(f=>{const n=t[f].net;return`<div class="fr ${f}"><b class="dot">${FAM[f]}</b><b class="n">${n>0?'Les deben '+esc(money(n)):n<0?'Deben '+esc(money(-n)):'En paz'}</b><small>Han puesto ${esc(money(t[f].paid))} y les toca ${esc(money(t[f].owe))}</small></div>`}).join('')}</div><button type="button" id="copy">Copiar resumen para WhatsApp</button>`;
+  const all=[...bills.map(b=>({d:b.date,at:b.at,b})),...pays.map(p=>({d:p.date,at:p.at,p}))].sort((x,y)=>y.d.localeCompare(x.d)||y.at-x.at);
+  $('list').innerHTML=all.map(({b,p})=>{
+    if(p)return`<details class="card bill"><summary><span class="ic">${pix('avion')}</span><span><b>Devolución</b><small>${esc(nice(p.date))} · ${FAM[p.from]} a ${FAM[p.to]}</small></span><b class="n">${esc(money(p.amt))}</b></summary><div class="in"><button type="button" class="txt" data-delp="${esc(p.id)}">Borrar</button></div></details>`;
+    const s=split(b);
+    return`<details class="card bill"><summary><span class="ic">${pix(iconFor(b.title))}</span><span><b>${esc(b.title)}</b><small>${esc(nice(b.date))} · ${esc(payText(b))}</small></span><b class="n">${esc(money(b.total))}</b></summary><div class="in"><div class="bar" aria-hidden="true">${F.filter(f=>s.fam[f]>0).map(f=>`<i class="${f}" style="--w:${s.fam[f]}"></i>`).join('')}</div>${F.filter(f=>s.fam[f]).map(f=>`<div class="line ${f}"><span class="dot">${FAM[f]}</span><b class="n">${esc(money(s.fam[f]))}</b></div>`).join('')}<p class="mut">Lo común, ${b.common==='familia'?'una parte por familia':'por persona'}.</p>${b.lines.length?`<div class="prod">${b.lines.map(l=>`<div class="line"><span>${esc(l.name||'Sin nombre')}${l.who.length?`<br><small>Solo de ${esc(whoText(l))}</small>`:''}</span><span class="n">${esc(money(l.amt))}</span></div>`).join('')}</div>`:''}<div class="row"><button type="button" data-edit="${esc(b.id)}">Editar</button><button type="button" class="txt" data-del="${esc(b.id)}">Borrar</button></div></div></details>`}).join('')||'<p class="mut">Pulsa + para añadir la primera.</p>';
+  $('per').innerHTML=PPL.map(([id,n,f])=>`<div class="line ${f}"><span class="dot">${n}</span><span class="n">${esc(money(Math.round(per[id])))}</span></div>`).join('');
+  $('cur').value=conf.cur;$('kid').value=String(conf.kid)}
+
+const people=(sel,act)=>F.map(f=>`<div class="fam ${f}">${PPL.filter(p=>p[2]===f).map(([id,n])=>`<button type="button" class="chip" data-${act}="${id}" aria-pressed="${sel.includes(id)}">${n}</button>`).join('')}<button type="button" class="txt" data-${act}f="${f}">Todos</button></div>`).join('');
+
+const det={};
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.det;if(k)det[k]=e.target.open},true);
+function renderEdit(){
+  keepDraft();if(!draft){$('edit').innerHTML='';return}const d=draft;
+  const missing=ALL.length-d.here.length;
+  $('edit').innerHTML=`<h2>${d.id?'Editar cuenta':'Nueva cuenta'}</h2>
+<section class="card stack" style="gap:14px"><label class="f">Total pagado<input id="e-total" inputmode="decimal" autocomplete="off" value="${esc(d.totalText??show(d.total))}" placeholder="0,00"></label>
+<label class="f">Dónde<input id="e-title" autocomplete="off" value="${esc(d.title)}" placeholder="Nombre del sitio"></label>
+<div class="row">${['Súper','Comida','Cena','Playa','Taxi'].map(t=>`<button type="button" class="chip" data-title="${t}" aria-pressed="${d.title===t}">${t}</button>`).join('')}</div>
+<label class="f">Fecha<input id="e-date" type="date" value="${esc(d.date)}"></label></section>
+<section class="card"><h3>¿Quién pagó?</h3><div class="stack">${F.map(f=>`<button type="button" class="chip ${f}" data-payer="${f}" aria-pressed="${f in d.pay}">${FAM[f]}</button>`).join('')}</div>
+${Object.keys(d.pay).length>1?`<div class="grid" style="margin-top:14px">${F.filter(f=>f in d.pay).map(f=>`<label class="f">Pusieron ${FAM[f]}<input id="e-pay${f}" data-paid="${f}" inputmode="decimal" autocomplete="off" value="${esc(d.pay[f])}"></label>`).join('')}</div><p id="paymsg" style="margin-top:8px" role="status"></p>`:'<p class="mut" style="margin-top:10px">Si pagasteis entre varios, marcad a todos.</p>'}</section>
+<section class="card"><h3>¿Cómo se reparte lo común?</h3><div class="seg"><button type="button" class="chip" data-common="persona" aria-pressed="${d.common!=='familia'}">Por persona</button><button type="button" class="chip" data-common="familia" aria-pressed="${d.common==='familia'}">Por familia</button></div></section>
+<details class="card more" data-det="here"${det.here?' open':''}><summary>¿Quiénes estaban?<span>${missing?`${d.here.length} de ${ALL.length}`:'Todos'}</span></summary>${people(d.here,'here')}</details>
+<details class="card more" data-det="lines"${det.lines?' open':''}><summary>Cosas solo de alguien<span>${d.lines.filter(l=>l.who.length).length||'Ninguna'}</span></summary><p class="mut">Por ejemplo, un vino o un desodorante. Todo lo demás se reparte como común.</p>
+<div>${d.lines.map((l,i)=>`<div class="ln"><div class="top"><input id="l-n${i}" aria-label="Producto" data-ln="${i}" value="${esc(l.name)}" placeholder="Vino, postre…"><input id="l-a${i}" aria-label="Importe" inputmode="decimal" data-la="${i}" value="${esc(l.text??show(l.amt))}" placeholder="0,00"></div>
+<button type="button" class="who" data-open="${i}" aria-expanded="${open===i}">Para: ${esc(whoText(l))}</button>${l.qty>1&&Number.isInteger(l.qty)&&l.qty<=20?` <button type="button" class="txt" data-units="${i}">Separar en ${l.qty} unidades</button>`:''} <button type="button" class="txt" data-rm="${i}">Quitar</button>
+${open===i?`<div class="pick">${people(l.who,'who')}<button type="button" data-com="${i}">Dejar como común</button> <button type="button" class="go" data-open="${i}">Listo</button></div>`:''}</div>`).join('')}</div>
+<button type="button" id="addl" style="margin-top:12px">Añadir algo</button>
+${d.lines.length?`<h3 style="margin-top:20px">Propina, impuestos y lo que falte hasta el total</h3><div class="seg"><button type="button" class="chip" data-rest="igual" aria-pressed="${d.rest!=='prop'}">Es común</button><button type="button" class="chip" data-rest="prop" aria-pressed="${d.rest==='prop'}">Según lo que pidió cada uno</button></div>`:''}</details>
+<div class="save"><div id="sum"></div><p id="err" class="warn" role="alert"></p>
+<div class="row"><button type="button" id="cancel" class="txt">Cancelar</button><button type="button" id="save" class="go">Guardar cuenta</button></div></div>`;
+  renderSum()}
+
+function renderPay(){
+  const m=$('paymsg');if(!m)return;const{pay,diff,auto}=draftPay(draft);
+  for(const f of F){const i=$('e-pay'+f);if(i)i.placeholder=f===auto?show(pay[f]):'0,00'}
+  m.className=diff?'warn':'mut';
+  m.textContent=!(draft.total>0)?'Pon también el total de la cuenta.':diff>0?`Faltan ${money(diff)} para llegar al total.`:diff<0?`Habéis puesto ${money(-diff)} de más. Restad las vueltas a quien se las quedó.`:auto?`${FAM[auto]} ponen lo que falta: ${money(pay[auto])}.`:'Los pagos suman el total.'}
+
+function renderSum(){
+  renderPay();
+  const d=draft,s=d.here.length&&d.total>0?split(d):null;
+  if(!s){$('sum').innerHTML='<p class="mut">Pon el total para ver cuánto le toca a cada familia.</p>';return}
+  $('sum').innerHTML=`<div class="three">${F.map(f=>`<div class="${f}"><span class="dot">${FAM[f]}</span><b class="n">${esc(money(s.fam[f]))}</b></div>`).join('')}</div>`+
+   (d.lines.length&&s.rest<0?`<p class="warn" style="margin-top:8px">Los productos suman ${esc(money(-s.rest))} más que el total. Si no es un descuento, revisa los importes.</p>`:'')}
+
+const blank=()=>({id:null,title:'',date:today(),pay:{},total:0,here:[...ALL],common:'persona',rest:'igual',lines:[],at:0,note:''});
+
+const DKEY='cuentas-borrador';
+function keepDraft(){try{draft?localStorage.setItem(DKEY,JSON.stringify(draft)):localStorage.removeItem(DKEY)}catch(e){}}
+function start(d){
+  const old=draft;draft=d;open=-1;for(const k in det)delete det[k];renderEdit();go('cuenta');
+  if(old)toast('Has dejado otra cuenta a medias',()=>{draft=old;open=-1;renderEdit();go('cuenta')})}
+const add=()=>{if(draft)go('cuenta');else{start(blank());$('e-total').focus()}};
+function toast(msg,fn){clearTimeout(tt);undo=fn||null;$('toast').innerHTML=`<span>${esc(msg)}</span>${fn?'<button type="button" id="undo" class="txt">Deshacer</button>':''}`;$('toast').hidden=false;tt=setTimeout(()=>{$('toast').hidden=true},7000)}
+async function paste(){
+  try{const t=await navigator.clipboard.readText();if(t){$('code').value=t;return receive()}}catch(e){}
+  $('syncmsg').textContent='No he podido leer lo copiado. Pégalo a mano en la casilla.';$('code').focus()}
+
+// Every record is {v: data or null if deleted, u: time of the change}; when two phones differ, the latest change wins.
+const KEY='cuentas-viaje';
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));store=s&&typeof s==='object'?s:{}}catch(e){store={}}}
+function refresh(){
+  const of=k=>Object.entries(store).filter(([p,r])=>p.startsWith(k+'/')&&r.v).map(([p,r])=>[p.slice(k.length+1),r.v]);
+  bills=of('cuentas').map(([id,d])=>cleanBill(id,d)).filter(Boolean);
+  pays=of('pagos').filter(([,p])=>F.includes(p.from)&&F.includes(p.to)&&p.amt>0).map(([id,p])=>({id,from:p.from,to:p.to,amt:Math.round(p.amt),date:String(p.date||''),at:Number(p.at)||0}));
+  const c=store['ajustes/viaje']?.v||{};
+  conf={cur:[...$('cur').options].some(o=>o.value===c.cur)?c.cur:'BRL',kid:[0,.5,1].includes(c.kid)?c.kid:1};
+  loaded=true;render()}
+function commit(next){
+  try{localStorage.setItem(KEY,JSON.stringify(next))}catch(e){toast('No se ha guardado. El navegador no deja guardar datos; no uses el modo privado.');return false}
+  store=next;refresh();return true}
+async function write(path,data){load();return commit({...store,[path]:{v:data||null,u:Math.max(Date.now(),(store[path]?.u||0)+1)}})}
+
+const b64=u=>{let s='';for(const x of u)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const pipe=async(u,t)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(t)).arrayBuffer());
+async function encode(){
+  const u=new TextEncoder().encode(JSON.stringify(store));
+  try{return'CUENTAS1:'+b64(await pipe(u,new CompressionStream('deflate')))}catch(e){return'CUENTAS0:'+b64(u)}}
+async function decode(m){
+  const u=unb64(m.slice(9));return JSON.parse(new TextDecoder().decode(m[7]==='1'?await pipe(u,new DecompressionStream('deflate')):u))}
+const valid=(p,r)=>/^(cuentas|pagos)\/[a-z0-9]{1,40}$|^ajustes\/viaje$/.test(p)&&r&&Number.isFinite(r.u)&&r.u<Date.now()+864e5&&(r.v===null||typeof r.v==='object'&&(!p.startsWith('cuentas/')||!!cleanBill('x',r.v)));
+async function send(){
+  load();const text='Cuentas del viaje. Copia este mensaje entero y pégalo en la app, en «Juntar las cuentas de todos».\n'+await encode();
+  try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e?.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text);$('syncmsg').textContent='Copiado. Pégalo en WhatsApp.'}
+  catch(e){$('code').value=text;$('code').select();$('syncmsg').textContent='Copia el texto de la casilla y mándalo por WhatsApp.'}}
+async function receive(){
+  const codes=$('code').value.match(/CUENTAS[01]:[A-Za-z0-9_-]+/g);
+  if(!codes){$('syncmsg').textContent='Ahí no hay cuentas. Copia el mensaje entero de WhatsApp.';return}
+  try{
+    const got=[];for(const c of codes)got.push(await decode(c));
+    load();const next={...store};let n=0;
+    for(const g of got)for(const[p,r]of Object.entries(g))if(valid(p,r)&&r.u>(next[p]?.u||0)){next[p]={v:r.v,u:r.u};n++}
+    if(!n){$('syncmsg').textContent='Ya lo tenías todo: no hay nada nuevo.';$('code').value='';return}
+    if(commit(next)){$('code').value='';$('syncmsg').textContent=n===1?'Añadido 1 cambio.':`Añadidos ${n} cambios.`}
+  }catch(e){$('syncmsg').textContent='El mensaje está incompleto. Pide que te lo manden otra vez.'}}
+
+
+async function save(){
+  const d=draft,err=!(d.total>0)?'Falta el total.':!Object.keys(d.pay).length?'Falta elegir quién pagó.':draftPay(d).diff?'Lo que puso cada uno no suma el total.':!d.here.length?'Elige al menos una persona para lo común.':'';
+  $('err').textContent=err;if(err)return;
+  const id=d.id||newId();$('save').disabled=true;
+  const ok=await write('cuentas/'+id,{title:d.title.trim()||'Cuenta',date:d.date||today(),pay:draftPay(d).pay,total:d.total,here:d.here,common:d.common,rest:d.rest,at:d.at||Date.now(),lines:d.lines.filter(l=>l.amt).map(({name,amt,qty,who})=>({name,amt,qty,who}))});
+  if(!ok){$('save').disabled=false;return}
+  draft=null;renderEdit();go('inicio');toast('Cuenta guardada')}
+
+function summary(){
+  const{t,moves}=totals();
+  return['*Cuentas del viaje*',...bills.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at).map(b=>`${nice(b.date)} ${b.title}: ${money(b.total)}. ${payText(b)}`),'',...F.map(f=>`${FAM[f]}: han puesto ${money(t[f].paid)}, les toca ${money(t[f].owe)}`),'',...(moves.length?moves.map(m=>`${FAM[m.from]} pagan ${money(m.amt)} a ${FAM[m.to]}`):['Estamos en paz'])].join('\n')}
+const flip=(a,x)=>a.includes(x)?a.filter(y=>y!==x):[...a,x];
+const flipF=(a,f)=>{const m=ALL.filter(p=>FOF[p]===f);return m.every(p=>a.includes(p))?a.filter(p=>!m.includes(p)):[...new Set([...a,...m])]};
+
+
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('button');if(!b)return;const s=b.dataset,d=draft;
+  if(b.id==='manual'||s.new)add();
+  else if(b.id==='paste')paste();
+  else if(b.id==='send')send();
+  else if(b.id==='receive')receive();
+  else if(b.id==='copy'){try{await navigator.clipboard.writeText(summary());toast('Resumen copiado')}catch(e){toast('El navegador no ha dejado copiar')}}
+  else if(b.id==='undo'){const u=undo;$('toast').hidden=true;u&&u()}
+  else if(s.pay){const m=totals().moves[s.pay];b.disabled=true;const id=newId();if(await write('pagos/'+id,{from:m.from,to:m.to,amt:m.amt,date:today(),at:Date.now()}))toast('Devolución apuntada',()=>write('pagos/'+id));else b.disabled=false}
+  else if(s.edit){const e=bills.find(x=>x.id===s.edit);if(e)start({...JSON.parse(JSON.stringify(e)),pay:Object.fromEntries(F.filter(f=>e.pay[f]).map(f=>[f,show(e.pay[f])]))})}
+  else if(s.del){const e=bills.find(x=>x.id===s.del);if(e&&await write('cuentas/'+e.id)){const{id,...r}=e;toast('Cuenta borrada',()=>write('cuentas/'+id,r))}}
+  else if(s.delp){const e=pays.find(x=>x.id===s.delp);if(e&&await write('pagos/'+e.id)){const{id,...r}=e;toast('Devolución borrada',()=>write('pagos/'+id,r))}}
+  else if(!d)return;
+  else if(b.id==='save')save();
+  else if(b.id==='cancel'){draft=null;renderEdit();history.length>1?history.back():go('inicio')}
+  else{
+    if(b.id==='addl'){d.lines.push({name:'',amt:0,qty:1,who:[]});open=d.lines.length-1}
+    else if(s.title)d.title=s.title;
+    else if(s.payer){const k=Object.keys(d.pay);if(s.payer in d.pay)delete d.pay[s.payer];else d.pay[s.payer]='';if(k.length===1&&Object.keys(d.pay).length===2)d.pay[k[0]]=''}
+    else if(s.here)d.here=flip(d.here,s.here);
+    else if(s.heref)d.here=flipF(d.here,s.heref);
+    else if(s.common)d.common=s.common;
+    else if(s.rest)d.rest=s.rest;
+    else if(s.open)open=open===+s.open?-1:+s.open;
+    else if(s.who)d.lines[open].who=flip(d.lines[open].who,s.who);
+    else if(s.whof)d.lines[open].who=flipF(d.lines[open].who,s.whof);
+    else if(s.com){d.lines[+s.com].who=[];open=-1}
+    else if(s.rm){d.lines.splice(+s.rm,1);open=-1}
+    else if(s.units){const i=+s.units,l=d.lines[i],q=l.qty,k=Math.trunc(l.amt/q),r=l.amt-k*q;d.lines.splice(i,1,...Array.from({length:q},(_,j)=>({name:l.name,amt:k+(j<Math.abs(r)?Math.sign(r):0),qty:1,who:[...l.who]})));open=-1}
+    else return;
+    const sel=['title','payer','here','heref','common','rest','who','whof','open'].find(k=>s[k]!==undefined),v=s[sel];
+    renderEdit();
+    if(b.id==='addl')$('l-n'+open).focus();else if(sel)$('edit').querySelector(`[data-${sel}="${v}"]`)?.focus({preventScroll:true})}
+});
+document.addEventListener('input',ev=>{
+  const e=ev.target,s=e.dataset,d=draft;if(!d)return;
+  if(e.id==='e-title')d.title=e.value;
+  else if(e.id==='e-date')d.date=e.value;
+  else if(e.id==='e-total'){d.total=Math.max(0,cents(e.value));d.totalText=e.value}
+  else if(s.paid)d.pay[s.paid]=e.value;
+  else if(s.ln)d.lines[+s.ln].name=e.value;
+  else if(s.la){const l=d.lines[+s.la];l.amt=cents(e.value);l.text=e.value}
+  else return;
+  keepDraft();renderSum()});
+const setConf=()=>write('ajustes/viaje',{cur:$('cur').value,kid:Number($('kid').value)}).then(ok=>{if(!ok)render()});
+$('cur').addEventListener('change',setConf);$('kid').addEventListener('change',setConf);
+
+
+try{const d=JSON.parse(localStorage.getItem(DKEY));if(d&&Array.isArray(d.lines)&&Array.isArray(d.here)&&d.pay)draft=d}catch(e){}
+load();refresh();if(draft)renderEdit();page();
+setTimeout(()=>document.body.classList.add('seen'),2500);
+addEventListener('storage',e=>{if(e.key===KEY){load();refresh()}});
+navigator.storage?.persist?.().catch(()=>{});
+const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const hint=(t,more)=>{$('install').hidden=!t;$('install').innerHTML=t?`<b style="color:var(--ink)">${t}</b>${more?'<br>'+more:''}`:''};
+if('serviceWorker'in navigator){
+  if(!app)hint('Preparando la app para usarla sin internet…');else hint('');
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>app?hint(''):hint('Lista para usar sin internet','Instálala antes de apuntar nada. En iPhone, ábrela en Safari, pulsa Compartir y «Añadir a pantalla de inicio». En Android, menú del navegador e «Instalar». Después usa siempre ese icono: ahí se guardan tus cuentas.')).catch(()=>{if(!app||!navigator.serviceWorker.controller)hint('Falta un paso','No se ha podido preparar para usarla sin internet. Vuelve a abrirla con conexión.')});
+}else hint('Este navegador no permite usarla sin internet','En iPhone, ábrela en Safari.');
+}
+</script>
+</body></html>
