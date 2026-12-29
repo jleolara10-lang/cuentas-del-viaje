@@ -105,6 +105,11 @@ body[data-view=cuenta] main{padding-bottom:0}
 .ln .top input:last-child{text-align:right}
 .ln .who{margin-top:8px;text-align:left}
 .pick{background:var(--bg);padding:12px;margin-top:8px;border-radius:14px}
+.pic{position:relative;display:inline-flex;align-items:center}
+.pic input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0}
+.pic:focus-within{outline:3px solid #4f86a8;outline-offset:2px}
+.shot{overflow:auto;max-height:60vh;border-radius:12px}
+.shot img{display:block;width:170%;max-width:none}
 .save{position:sticky;bottom:0;margin:0 -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
 #sum>.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:13px;line-height:1.25}
 #sum .three b{display:block;font-size:17px;margin-top:2px}
@@ -278,19 +283,23 @@ document.addEventListener('toggle',e=>{const k=e.target.dataset?.det;if(k)det[k]
 function renderEdit(){
   keepDraft();if(!draft){$('edit').innerHTML='';return}const d=draft;
   $('edit').innerHTML=`<h2>${d.id?'Editar cuenta':'Nueva cuenta'}</h2>
+<section class="card"><h3>Factura</h3><div class="row"><label class="btn go pic">Foto de la factura<input id="photo" type="file" accept="image/*"></label><button type="button" id="byhand">Productos a mano</button></div>
+<p id="scanmsg" class="mut" role="status" style="margin-top:10px">${esc(d.note||'La foto se lee en el móvil, también sin internet. Tarda unos segundos.')}</p>
+${shot?`<details class="more" data-det="shot"${det.shot?' open':''} style="margin-top:10px"><summary>Ver la foto<span>Comparar</span></summary><div class="shot"><img src="${shot}" alt="Foto de la factura"></div></details>`:''}
+<details class="more" data-det="txt"${det.txt?' open':''} style="margin-top:10px"><summary>Pegar el texto de la factura<span>Otra forma</span></summary><p class="mut">En iPhone suele leer mejor: abre la foto en Fotos, mantén el dedo sobre el texto, «Seleccionar todo» y «Copiar».</p><textarea id="ticket" aria-label="Texto de la factura" style="margin-top:8px"></textarea><button type="button" id="readtxt" style="margin-top:8px">Rellenar con este texto</button></details></section>
 <section class="card stack" style="gap:14px"><label class="f">Total pagado<input id="e-total" inputmode="decimal" autocomplete="off" value="${esc(d.totalText??show(d.total))}" placeholder="0,00"></label>
 <label class="f">Dónde<input id="e-title" autocomplete="off" value="${esc(d.title)}" placeholder="Nombre del sitio"></label>
 <div class="row">${['Súper','Comida','Cena','Playa','Taxi'].map(t=>`<button type="button" class="chip" data-title="${t}" aria-pressed="${d.title===t}">${t}</button>`).join('')}</div>
 <label class="f">Fecha<input id="e-date" type="date" value="${esc(d.date)}"></label></section>
-<section class="card"><h3>¿Quién pagó?</h3><div class="stack">${F.map(f=>`<button type="button" class="chip ${f}" data-payer="${f}" aria-pressed="${f in d.pay}">${FAM[f]}</button>`).join('')}</div>
-${Object.keys(d.pay).length>1?`<div class="grid" style="margin-top:14px">${F.filter(f=>f in d.pay).map(f=>`<label class="f">Pusieron ${FAM[f]}<input id="e-pay${f}" data-paid="${f}" inputmode="decimal" autocomplete="off" value="${esc(d.pay[f])}"></label>`).join('')}</div><p id="paymsg" style="margin-top:8px" role="status"></p>`:'<p class="mut" style="margin-top:10px">Si pagasteis entre varios, marcad a todos.</p>'}</section>
-<section class="card"><h3>¿Cuántas personas cuentan de cada familia?</h3><p class="mut" style="margin-bottom:8px">Suma a los hijos con quien los pague. Pon 0 si una familia no estuvo.</p>${steps(d.n,'n')}<div class="seg" style="margin-top:10px"><button type="button" class="chip" data-set="persona" aria-pressed="${same(d.n,conf.n)}">Lo normal</button><button type="button" class="chip" data-set="familia" aria-pressed="${same(d.n,{A:1,B:1,C:1})}">Partes iguales</button></div><p id="partmsg" class="mut" style="margin-top:10px" role="status"></p></section>
-<details class="card more" data-det="lines"${det.lines?' open':''}><summary>Cosas solo de alguien<span>${d.lines.filter(l=>parts(l.w)).length||'Ninguna'}</span></summary><p class="mut">Por ejemplo, un vino o un desodorante. Todo lo demás se reparte como común.</p>
+<details class="card more" data-det="lines"${det.lines===false?'':' open'}><summary>Productos<span>${d.lines.length||'Ninguno'}</span></summary><p class="mut">No hace falta ponerlos todos: lo que no apuntes se reparte como común. Si algo fue solo de alguien, toca «Para».</p>
 <div>${d.lines.map((l,i)=>`<div class="ln"><div class="top"><input id="l-n${i}" aria-label="Producto" data-ln="${i}" value="${esc(l.name)}" placeholder="Vino, postre…"><input id="l-a${i}" aria-label="Importe" inputmode="decimal" data-la="${i}" value="${esc(l.text??show(l.amt))}" placeholder="0,00"></div>
 <button type="button" class="who" data-open="${i}" aria-expanded="${open===i}">Para: ${esc(whoText(l))}</button>${l.qty>1&&Number.isInteger(l.qty)&&l.qty<=20?` <button type="button" class="txt" data-units="${i}">Separar en ${l.qty} unidades</button>`:''} <button type="button" class="txt" data-rm="${i}">Quitar</button>
 ${open===i?`<div class="pick"><p class="mut">¿Cuántas personas de cada familia lo tomaron?</p>${steps(l.w,'l')}<button type="button" data-com="${i}">Dejar como común</button> <button type="button" class="go" data-open="${i}">Listo</button></div>`:''}</div>`).join('')}</div>
-<button type="button" id="addl" style="margin-top:12px">Añadir algo</button>
+<p id="linemsg" class="mut" role="status"></p><button type="button" id="addl" style="margin-top:12px">Añadir producto</button>
 ${d.lines.length?`<h3 style="margin-top:20px">Propina, impuestos y lo que falte hasta el total</h3><div class="seg"><button type="button" class="chip" data-rest="igual" aria-pressed="${d.rest!=='prop'}">Es común</button><button type="button" class="chip" data-rest="prop" aria-pressed="${d.rest==='prop'}">Según lo que pidió cada uno</button></div>`:''}</details>
+<section class="card"><h3>¿Quién pagó?</h3><div class="stack">${F.map(f=>`<button type="button" class="chip ${f}" data-payer="${f}" aria-pressed="${f in d.pay}">${FAM[f]}</button>`).join('')}</div>
+${Object.keys(d.pay).length>1?`<div class="grid" style="margin-top:14px">${F.filter(f=>f in d.pay).map(f=>`<label class="f">Pusieron ${FAM[f]}<input id="e-pay${f}" data-paid="${f}" inputmode="decimal" autocomplete="off" value="${esc(d.pay[f])}"></label>`).join('')}</div><p id="paymsg" style="margin-top:8px" role="status"></p>`:'<p class="mut" style="margin-top:10px">Si pagasteis entre varios, marcad a todos.</p>'}</section>
+<section class="card"><h3>¿Cuántas personas cuentan de cada familia?</h3><p class="mut" style="margin-bottom:8px">Suma a los hijos con quien los pague. Pon 0 si una familia no estuvo.</p>${steps(d.n,'n')}<div class="seg" style="margin-top:10px"><button type="button" class="chip" data-set="persona" aria-pressed="${same(d.n,conf.n)}">Lo normal</button><button type="button" class="chip" data-set="familia" aria-pressed="${same(d.n,{A:1,B:1,C:1})}">Partes iguales</button></div><p id="partmsg" class="mut" style="margin-top:10px" role="status"></p></section>
 <div class="save"><div id="sum"></div><p id="err" class="warn" role="alert"></p>
 <div class="row"><button type="button" id="cancel" class="txt">Cancelar</button><button type="button" id="save" class="go">Guardar cuenta</button></div></div>`;
   renderSum()}
@@ -302,6 +311,9 @@ function renderPay(){
   m.textContent=!(draft.total>0)?'Pon también el total de la cuenta.':diff>0?`Faltan ${money(diff)} para llegar al total.`:diff<0?`Habéis puesto ${money(-diff)} de más. Restad las vueltas a quien se las quedó.`:auto?`${FAM[auto]} ponen lo que falta: ${money(pay[auto])}.`:'Los pagos suman el total.'}
 
 function renderSum(){
+  const sum=draft.lines.reduce((a,l)=>a+l.amt,0),gap=draft.total-sum;
+  if(draft.auto){draft.total=Math.max(0,sum);$('e-total').placeholder=show(draft.total)||'0,00'}
+  $('linemsg').textContent=!draft.lines.length?'':draft.auto?`Suman ${money(sum)}, y ese es el total mientras no pongas otro.`:gap>0?`Suman ${money(sum)}. Los ${money(gap)} que faltan hasta el total son comunes.`:gap<0?`Suman ${money(sum)}, más que el total. Revisa los importes.`:'Suman exactamente el total.';
   renderPay();
   const d=draft,k=parts(d.n),s=k&&d.total>0?split(d):null;
   const com=d.total-d.lines.reduce((a,l)=>a+(parts(l.w)?l.amt:0),0);
@@ -310,12 +322,107 @@ function renderSum(){
   $('sum').innerHTML=`<div class="three">${F.map(f=>`<div class="${f}"><span class="dot">${FAM[f]}</span><b class="n">${esc(money(s.fam[f]))}</b></div>`).join('')}</div>`+
    (d.lines.length&&s.rest<0?`<p class="warn" style="margin-top:8px">Los productos suman ${esc(money(-s.rest))} más que el total. Si no es un descuento, revisa los importes.</p>`:'')}
 
-const blank=()=>({id:null,title:'',date:today(),pay:{},total:0,n:{...conf.n},rest:'igual',lines:[],at:0,note:''});
+const blank=()=>({id:null,title:'',date:today(),pay:{},total:0,auto:true,n:{...conf.n},rest:'igual',lines:[],at:0,note:''});
 
+// Turns the text of a receipt into a draft. Prices are printed twice on Brazilian receipts (unit = total), which lets us catch misread digits.
+const AMT=/\d{1,3}(?:\.\d{3})+,\d{2}|\d{1,5}[.,]\d{2}/g;
+const cap=t=>t?t[0].toUpperCase()+t.slice(1).toLowerCase():'';
+function productName(t){
+  let k=t.split(/\s+/).map(x=>x.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu,'')).filter(Boolean);
+  const up=x=>x.replace(/[^\p{Lu}]/gu,'').length,lo=x=>x.replace(/[^\p{Ll}]/gu,'').length;
+  if(k.reduce((a,x)=>a+up(x)-lo(x),0)>0)k=k.filter(x=>up(x)>=lo(x));
+  while(k.length&&!/^\p{L}{3,}/u.test(k[0]))k.shift();
+  return cap(k.join(' ')).slice(0,40)}
+function parseTicket(text){
+  const c=v=>cents(v),items=[],loose=[],names=[];let title='',date='',closed=false;
+  const SKIP=/dinheiro|efectivo|troco|cambio|cart[aã]o|cr[eé]dito|d[eé]bito|\bpix\b|tribut|imposto|\bcbs\b|\bibs\b|icms|subtotal|sub total|servi[cç]o|gorjeta|propina|taxa|cnpj|cpf|protocolo|chave|bruto/i;
+  for(const raw of String(text).split(/\n/)){
+    const l=raw.trim();if(!l)continue;
+    if(!title&&!items.length&&!/\d[.,]\d{2}/.test(l)&&/mercad|restaur|padaria|lanch|pizz|churras|farm[aá]c|\bbar\b|quiosque|ltda|sorvet/i.test(l)&&!/cnpj/i.test(l))title=l.replace(/\s*(\||ltda).*$/i,'').replace(/^[^\p{L}]+|[^\p{L}\d]+$/gu,'').split(/\s+/).map(cap).join(' ').slice(0,60);
+    const dm=l.match(/(\d{2})\/(\d{2})\/(20\d{2})/);if(dm&&!date){const d=`${dm[3]}-${dm[2]}-${dm[1]}`,age=(Date.now()-new Date(d))/864e5;if(age>-1.5&&age<90)date=d}
+    const am=(l.match(AMT)||[]).map(c),q=l.match(/(?:^|[\s,.])([\dIl|!Í]{1,3}(?:[.,]\d{3})?)?[\s,.]*(?:un|kg|p[cç]t?|cx|lt|und?)\w?\s*[x×*]/i);
+    if(!am.length){if(/\d{6,}.*\p{L}{3}/u.test(l)&&!closed&&!SKIP.test(l))names.push(productName(l));continue}
+    const label=/total|a pagar/i.test(l)&&!/qtd|itens? *\d*$/i.test(l),last=am[am.length-1];
+    if(/desconto|descuento/i.test(l)&&!label){items.push({name:'Descuento',opts:[-last],qty:1});continue}
+    if(label||SKIP.test(l)){loose.push({v:last,label:label&&!/sub|tribut|bruto/i.test(l),bruto:/bruto/i.test(l)});if(label)closed=true;continue}
+    if(q||(!closed&&/\p{L}{3}/u.test(l.slice(0,l.search(AMT)))&&!/\d{2}\/\d{2}\//.test(l))){
+      const n=q&&/^\d/.test(q[1]||'')?parseFloat(q[1].replace(',','.')):1,qty=n>0&&n<100?n:1,cut=q?q.index:l.search(AMT);
+      let name=l.slice(0,cut),lead=!q&&name.match(/^\s*(\d{1,2})\s*x?\s+(?=\p{L})/iu);
+      const unit=am.length>1?Math.round(am[am.length-2]*qty):last;
+      items.push({name:productName(name),opts:unit===last?[last]:[last,unit],qty:lead?+lead[1]:qty,priced:!!q})}
+    else loose.push({v:last})}
+  // Without a unit price, a line after the last priced product is usually a total whose label was misread
+  if(items.filter(i=>i.priced).length>2){let k=items.length;while(k&&!items[k-1].priced)k--;for(const i of items.splice(k))if(i.opts[0]<0)items.push(i);else loose.push({v:i.opts[0]})}
+  const bare=items.filter(i=>!i.name);if(names.length&&names.length===bare.length)bare.forEach((i,k)=>i.name=names[k]);
+  const seen={};for(const i of items)for(const o of i.opts)seen[o]=(seen[o]||0)+1;
+  const sums=new Map([[0,[]]]);let all=sums; // every sum the doubtful prices allow
+  for(const i of items){const nx=new Map();for(const[k,p]of all)for(const o of i.opts)if(nx.size<4096&&!nx.has(k+o))nx.set(k+o,[...p,o]);all=nx}
+  const score=x=>loose.reduce((a,l)=>a+(l.v===x?(l.label?8:1):0),0)+(all.has(x)?4:0)+(loose.some(a=>loose.some(b=>a.v-b.v===x&&b.v>0&&a.v>x))?2:0);
+  let total=0,best=1;for(const{v}of loose){const n=score(v);if(n>best){best=n;total=v}}
+  const hit=all.get(total);
+  const lines=items.map((i,k)=>({name:i.name,amt:hit?hit[k]:[...i.opts].sort((a,b)=>seen[b]-seen[a])[0],qty:i.qty,w:wts()})).filter(l=>l.amt);
+  return{title,date,total,lines,gap:total?Math.abs(total-lines.reduce((a,l)=>a+l.amt,0)):Infinity}}
+
+let shot='',job=0;
+const say=t=>{const m=$('scanmsg');if(m)m.textContent=t};
+function fill(r){
+  const d=draft;if(!r.lines.length&&!r.total){say('No he podido leerlo. Prueba con una foto más recta y con luz, o añade los productos a mano.');return}
+  d.lines=[...d.lines.filter(l=>l.amt),...r.lines];if(r.title&&!d.title)d.title=r.title;if(r.date)d.date=r.date;
+  if(r.total){d.total=r.total;d.auto=false;delete d.totalText}
+  const n=r.lines.length;
+  d.note=`He leído ${n} ${n===1?'producto':'productos'}${r.total?` y el total, ${money(r.total)}`:', pero no el total: ponlo tú'}. ${r.lines.some(l=>!l.name)?'Algunos nombres no se leían: búscalos en la foto por su importe.':'Revisa nombres e importes, que pueden tener errores.'}`;
+  det.lines=true;renderEdit();$('edit').scrollIntoView()}
+async function prep(file,clean,turn=0,half=false){
+  const url=URL.createObjectURL(file);
+  try{
+    const im=new Image();im.src=url;await im.decode();
+    const k=Math.min(1740/im.naturalWidth,3600/im.naturalHeight,3),cv=document.createElement('canvas'),w=im.naturalWidth*k,h=im.naturalHeight*k,W=cv.width=Math.round(half?w/2:w),H=cv.height=Math.round(im.naturalHeight*k),x=cv.getContext('2d',{willReadFrequently:true});
+    x.imageSmoothingQuality='high';x.fillStyle='#bbb';x.fillRect(0,0,W,H);x.translate(W/2,H/2);x.rotate(-turn*Math.PI/180);x.drawImage(im,-W/2,-H/2,w,h);x.setTransform(1,0,0,1,0,0);if(!clean)return cv;
+    // Black and white against the local background, so shadows and creases disappear
+    const px=x.getImageData(0,0,W,H),a=px.data,g=new Float32Array(W*H),I=new Float64Array((W+1)*(H+1)),R=24;
+    for(let i=0;i<g.length;i++)g[i]=.3*a[4*i]+.59*a[4*i+1]+.11*a[4*i+2];
+    for(let y=0;y<H;y++){let r=0;for(let q=0;q<W;q++){r+=g[y*W+q];I[(y+1)*(W+1)+q+1]=I[y*(W+1)+q+1]+r}}
+    for(let y=0;y<H;y++)for(let q=0;q<W;q++){const l=Math.max(0,q-R),r=Math.min(W,q+R),t=Math.max(0,y-R),b=Math.min(H,y+R),m=(I[b*(W+1)+r]-I[t*(W+1)+r]-I[b*(W+1)+l]+I[t*(W+1)+l])/((r-l)*(b-t)),i=4*(y*W+q);a[i]=a[i+1]=a[i+2]=g[y*W+q]<m*.86?0:255}
+    x.putImageData(px,0,0);return cv
+  }finally{URL.revokeObjectURL(url)}}
+// Angle, in degrees, at which the text lines between two heights of the page line up best
+function tilt(cv,from,to){
+  const W=cv.width,H=cv.height,a=cv.getContext('2d').getImageData(0,0,W,H).data,pts=[];
+  for(let y=Math.round(H*.25);y<H*.8;y+=2)for(let x=Math.round(W*from);x<W*to;x+=3)if(!a[4*(y*W+x)])pts.push(x,y);
+  let best=0,top=-1;
+  for(let g=-16;g<=16;g++){const s=Math.tan(g*Math.PI/180),n=new Float64Array(Math.ceil(H/4)+W);let v=0;
+    for(let i=0;i<pts.length;i+=2)n[Math.round((pts[i+1]-pts[i]*s)/4)+(W>>1)]++;
+    for(let i=1;i<n.length;i++)v+=(n[i]-n[i-1])**2;if(v>top){top=v;best=g}}
+  return best}
+// Names read from the straightened left column: used only if there is exactly one line per price
+function columnNames(text,n){
+  const l=text.split('\n').map(x=>x.trim()).filter(x=>/\p{L}{2}/u.test(x)),a=l.findIndex(x=>/descri|escric|scricao|scale/i.test(x)),b=l.findIndex((x,i)=>i>a&&/tota|itens|q[td]d/i.test(x));
+  if(a<0||b-a-1!==n)return null;
+  return l.slice(a+1,b).map(x=>{const k=x.split(/\s+/).filter(y=>/[\p{L}\d]{2}/u.test(y));if(k.length>2)k.shift();if(k.length>1&&/\d/.test(k[0]))k.shift();const m=productName(k.join(' '));return m.length>5?m:''})}
+async function scan(file){
+  const me=++job,d=draft,alive=()=>me===job&&draft===d;if(shot)URL.revokeObjectURL(shot);shot=URL.createObjectURL(file);renderEdit();say('Preparando la foto…');
+  let wk;
+  try{
+    const dir=new URL('ocr/',location.href.split('#')[0]).href;let pass=0;
+    if(!window.Tesseract)await new Promise((ok,no)=>{const e=document.createElement('script');e.src=dir+'tesseract.min.js';e.onload=ok;e.onerror=no;document.head.append(e)});
+    wk=await Tesseract.createWorker('por',1,{workerPath:dir+'worker.min.js',corePath:dir+'tesseract-core-simd-lstm.wasm.js',langPath:dir.slice(0,-1),workerBlobURL:false,cacheMethod:'none',logger:m=>{if(m.status==='recognizing text'&&alive())say(`Leyendo la foto${['',': repaso','; ahora los nombres'][pass]}… ${Math.round(m.progress*100)} %`)}});
+    await wk.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
+    let best=null;
+    const flat=await prep(file,true),left=tilt(flat,.1,.45),right=tilt(flat,.6,.95),bent=Math.abs(left-right)>4;
+    for(const clean of[true,false]){
+      const cv=!clean||!bent&&Math.abs(right)>1?await prep(file,clean,bent?0:right):flat;
+      const r=parseTicket((await wk.recognize(cv)).data.text);if(!alive())return;
+      if(!best||r.gap<best.gap||best.gap===Infinity&&r.lines.length>best.lines.length)best={...r,title:r.title||best?.title,date:r.date||best?.date};
+      if(best.gap===0)break;pass=1}
+    if(bent&&best.lines.length){let m=null;for(const g of[left-Math.sign(left)*2,left]){pass=2;m=columnNames((await wk.recognize(await prep(file,true,g,true))).data.text,best.lines.length);if(!alive())return;if(m)break}best.lines.forEach((l,i)=>l.name=m?m[i]:'')}
+    fill(best)
+  }catch(e){console.warn(e);if(alive())say('No se ha podido abrir el lector de fotos. Abre la app una vez con conexión o añade los productos a mano.')}
+  finally{wk?.terminate()}}
+document.addEventListener('change',e=>{if(e.target.id==='photo'&&e.target.files[0])scan(e.target.files[0])});
 const DKEY='cuentas-borrador';
 function keepDraft(){try{draft?localStorage.setItem(DKEY,JSON.stringify(draft)):localStorage.removeItem(DKEY)}catch(e){}}
 function start(d){
-  const old=draft;draft=d;open=-1;for(const k in det)delete det[k];renderEdit();go('cuenta');
+  const old=draft;job++;if(shot)URL.revokeObjectURL(shot);shot='';draft=d;open=-1;for(const k in det)delete det[k];renderEdit();go('cuenta');
   if(old)toast('Has dejado otra cuenta a medias',()=>{draft=old;open=-1;renderEdit();go('cuenta')})}
 const add=()=>{if(draft)go('cuenta');else{start(blank());$('e-total').focus()}};
 function toast(msg,fn){clearTimeout(tt);undo=fn||null;$('toast').innerHTML=`<span>${esc(msg)}</span>${fn?'<button type="button" id="undo" class="txt">Deshacer</button>':''}`;$('toast').hidden=false;tt=setTimeout(()=>{$('toast').hidden=true},7000)}
@@ -393,7 +500,8 @@ document.addEventListener('click',async ev=>{
   else if(b.id==='save')save();
   else if(b.id==='cancel'){draft=null;renderEdit();history.length>1?history.back():go('inicio')}
   else{
-    if(b.id==='addl'){d.lines.push({name:'',amt:0,qty:1,w:wts()});open=d.lines.length-1}
+    if(b.id==='readtxt'){const t=$('ticket').value;t.trim()?fill(parseTicket(t)):say('Pega primero el texto.');return}
+    if(b.id==='addl'||b.id==='byhand'){det.lines=true;d.lines.push({name:'',amt:0,qty:1,w:wts()});open=d.lines.length-1}
     else if(s.title)d.title=s.title;
     else if(s.set)d.n=s.set==='familia'?{A:1,B:1,C:1}:{...conf.n};
     else if(s.payer){const k=Object.keys(d.pay);if(s.payer in d.pay)delete d.pay[s.payer];else d.pay[s.payer]='';if(k.length===1&&Object.keys(d.pay).length===2)d.pay[k[0]]=''}
@@ -405,13 +513,13 @@ document.addEventListener('click',async ev=>{
     else return;
     const sel=['title','set','payer','rest','open'].find(k=>s[k]!==undefined),v=s[sel];
     renderEdit();
-    if(b.id==='addl')$('l-n'+open).focus();else if(sel)$('edit').querySelector(`[data-${sel}="${v}"]`)?.focus({preventScroll:true})}
+    if(b.id==='addl'||b.id==='byhand')$('l-n'+open).focus();else if(sel)$('edit').querySelector(`[data-${sel}="${v}"]`)?.focus({preventScroll:true})}
 });
 document.addEventListener('input',ev=>{
   const e=ev.target,s=e.dataset,d=draft;if(!d)return;
   if(e.id==='e-title')d.title=e.value;
   else if(e.id==='e-date')d.date=e.value;
-  else if(e.id==='e-total'){d.total=Math.max(0,cents(e.value));d.totalText=e.value}
+  else if(e.id==='e-total'){d.total=Math.max(0,cents(e.value));d.totalText=e.value;d.auto=!e.value.trim()}
   else if(s.paid)d.pay[s.paid]=e.value;
   else if(s.ln)d.lines[+s.ln].name=e.value;
   else if(s.la){const l=d.lines[+s.la];l.amt=cents(e.value);l.text=e.value}
