@@ -1,4 +1,4 @@
-const CACHE='cuentas-v4',OCR='ocr-7',FILES=['./','manifest.webmanifest','inter.woff2','icon-180.png','icon-192.png','icon-512.png'];
+const CACHE='cuentas-v5',OCR='ocr-7',FILES=['./','manifest.webmanifest','inter.woff2','icon-180.png','icon-192.png','icon-512.png'];
 const READER=['ocr/tesseract.min.js','ocr/worker.min.js','ocr/tesseract-core-simd-lstm.wasm.js','ocr/por.traineddata.gz'];
 // The photo reader is big and never changes, so it is kept apart and downloaded once.
 async function install(){
